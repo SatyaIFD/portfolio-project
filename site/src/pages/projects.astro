@@ -36,8 +36,8 @@ const projects = [
   },
   {
     title: "Google Cloud End-to-End MLOps: Claims & Transaction QA Triage",
-    status: "Active · Phase 3 Complete (FastAPI Serving & Hardened Non-Root Docker)",
-    timeline: "Current Build",
+    status: "Live · Phase 4 Complete (Cloud Run Canary, BQML & Scheduled Drift Monitoring)",
+    timeline: "Live on GCP (us-central1)",
     role: "Cloud ML & MLOps Engineering",
     repoUrl: "https://github.com/SatyaIFD/project-gcp-end2end",
     repoLabel: "View project-gcp-end2end on GitHub",
@@ -57,7 +57,7 @@ const projects = [
     goals: [
       "Reinforce all 6 domains of the Google Cloud Professional Machine Learning Engineer exam (Target: December 2026) through hands-on architecture and IaC.",
       `Maintain canonical Specs (${gcpSpecCount} Core Specs), Architectural Decision Records (${gcpAdrCount} ADRs), and Operational Hurdles (${gcpHurdleCount} ${gcpHurdleCount === 1 ? "Hurdle" : "Hurdles"}) in project-gcp-end2end, mirrored one-way into vraidaten.com.`,
-      "Enforce zero static cloud keys (keyless WIF), non-root slim containers, Trivy/Bandit/pip-audit CI gates, and hard billing guardrails before activating GCP trial credits.",
+      "Enforce zero static cloud keys (keyless WIF locked to refs/heads/main), non-root slim containers, Trivy/Bandit/pip-audit CI gates, and 100 MiB BigQuery billing caps across 35 zero-drift Terraform resources.",
     ],
   },
 ];
