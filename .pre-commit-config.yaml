@@ -21,4 +21,4 @@ repos:
     hooks:
       - id: detect-secrets
         args: ["--baseline", ".secrets.baseline"]
-        exclude: "(site/package-lock.json|uv.lock)"
+        exclude: '(site/package-lock\.json|uv\.lock|site/worker-configuration\.d\.ts)'
