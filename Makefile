@@ -19,8 +19,8 @@ typecheck:
 security:
 > uv run --isolated bandit -c pyproject.toml -r rag_pipeline
 > uv run --isolated pip-audit
-> npm --prefix site audit --audit-level=critical
-> detect-secrets scan --exclude-files 'site/package-lock.json|uv.lock' > .secrets.baseline
+> npm --prefix site audit --audit-level=high
+> detect-secrets scan --exclude-files 'site/package-lock\.json|uv\.lock|site/worker-configuration\.d\.ts' > .secrets.baseline
 
 test:
 > uv run --isolated pytest

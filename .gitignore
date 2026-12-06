@@ -31,3 +31,12 @@ rag_pipeline/vectorize_vectors.ndjson
 Thumbs.db
 .vscode/
 .idea/
+
+# 6. Secret & Credential Safeguards
+secrets.json
+*credentials*.json
+*service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx

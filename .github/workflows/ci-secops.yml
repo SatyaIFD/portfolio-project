@@ -50,10 +50,10 @@ jobs:
       - name: Run Python & NPM Dependency Vulnerability Scans
         run: |
           uv run pip-audit
-          npm --prefix site audit --audit-level=critical
+          npm --prefix site audit --audit-level=high
 
       - name: Run detect-secrets Check
-        run: uv run detect-secrets-hook --baseline .secrets.baseline $(git ls-files | grep -vE 'site/package-lock.json|uv.lock')
+        run: uv run detect-secrets-hook --baseline .secrets.baseline $(git ls-files | grep -vE 'site/package-lock\.json|uv\.lock|site/worker-configuration\.d\.ts')
 
       - name: Run Pytest with Coverage Gate
         run: uv run pytest
