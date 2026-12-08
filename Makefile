@@ -2,8 +2,9 @@
 
 GCP_DOCS_SRC ?= ../project-gcp-end2end/docs
 GCP_DOCS_DST := docs/projects/gcp-end-to-end
+RAG_REQUEST_DELAY_SECONDS ?= 1.5
 
-.PHONY: format lint typecheck security test sync-external-docs sync-vectors deploy all
+.PHONY: format lint typecheck security test sync-external-docs sync-vectors evaluate deploy all
 
 format:
 > uv run --isolated ruff format .
@@ -34,6 +35,9 @@ sync-vectors:
 > uv run --isolated python -m rag_pipeline.ingest
 > CLOUDFLARE_ACCOUNT_ID="$$(secret-tool lookup project vraidaten-portfolio key cloudflare_account_id)" CF_AI_CREDENTIAL="$$(secret-tool lookup project vraidaten-portfolio key cf_ai_credential)" uv run --isolated python -m rag_pipeline.embed
 > CLOUDFLARE_ACCOUNT_ID="$$(secret-tool lookup project vraidaten-portfolio key cloudflare_account_id)" CLOUDFLARE_API_TOKEN="$$(secret-tool lookup project vraidaten-portfolio key cf_ai_credential)" npx --prefix site wrangler vectorize upsert vraidaten-index --file="$$(pwd)/rag_pipeline/vectorize_vectors.ndjson"
+
+evaluate:
+> CLOUDFLARE_ACCOUNT_ID="$$(secret-tool lookup project vraidaten-portfolio key cloudflare_account_id)" CF_AI_CREDENTIAL="$$(secret-tool lookup project vraidaten-portfolio key cf_ai_credential)" RAG_REQUEST_DELAY_SECONDS="$(RAG_REQUEST_DELAY_SECONDS)" uv run --isolated python -m rag_pipeline.evaluate
 
 deploy:
 > npm --prefix site run build
