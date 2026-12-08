@@ -25,6 +25,7 @@ site/.astro/
 # 4. Local Data Pipelines
 rag_pipeline/vectorize_payload.jsonl
 rag_pipeline/vectorize_vectors.ndjson
+rag_pipeline/eval_report.json
 
 # 5. OS & IDE Artifacts
 .DS_Store
