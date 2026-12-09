@@ -220,11 +220,42 @@ function initFloatingRagAssistant(): void {
       });
 
       const contentType = response.headers.get("content-type") ?? "";
-      if (!response.ok || contentType.includes("application/json")) {
+      if (!response.ok) {
+        const errorBody = (await response.text()).trim();
+        if (contentType.includes("application/json")) {
+          try {
+            const data = JSON.parse(errorBody) as { answer?: string; error?: string };
+            renderMarkdownIntoBubble(
+              assistantBubble,
+              data.answer ?? data.error ?? `Request failed with HTTP ${response.status}.`,
+            );
+            return;
+          } catch {
+            // Fall through to status message below.
+          }
+        }
+        if (contentType.includes("text/html") || !errorBody) {
+          assistantBubble.textContent = `Request failed with HTTP ${response.status}. Please retry on https://vraidaten.com.`;
+          return;
+        }
+        renderMarkdownIntoBubble(assistantBubble, errorBody);
+        return;
+      }
+
+      if (contentType.includes("application/json")) {
         const data = (await response.json()) as { answer?: string; error?: string };
         renderMarkdownIntoBubble(
           assistantBubble,
-          data.answer ?? data.error ?? `Request failed with HTTP ${response.status}.`,
+          data.answer ?? data.error ?? "Received empty JSON response.",
+        );
+        return;
+      }
+
+      if (!contentType.includes("text/event-stream")) {
+        const plainText = (await response.text()).trim();
+        renderMarkdownIntoBubble(
+          assistantBubble,
+          plainText || "Received empty response from /api/chat.",
         );
         return;
       }
