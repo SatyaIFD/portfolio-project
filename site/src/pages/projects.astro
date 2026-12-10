@@ -9,32 +9,6 @@ const gcpHurdleCount = Object.keys(import.meta.glob("../../../docs/projects/gcp-
 
 const projects = [
   {
-    title: "VraiDaten Portfolio & Edge AI Assistant (vraidaten.com)",
-    status: "Live · v1.0.0 Released",
-    timeline: "Completed & Maintained",
-    role: "Cloud Engineering & Edge AI Implementation",
-    repoUrl: "https://github.com/SatyaIFD/portfolio-project",
-    repoLabel: "View portfolio-project on GitHub",
-    logbookUrl: "/logbook",
-    stack: [
-      "Python 3.13",
-      "Astral uv",
-      "Pytest / Ruff / Mypy",
-      "Astro 7",
-      "Tailwind CSS v4",
-      "Cloudflare Workers & Vectorize",
-      "GitHub Actions CI/CD",
-      "Linux libsecret Keyring",
-    ],
-    description:
-      "Production career-transition portfolio and grounded Edge RAG assistant operating at $0/month within Cloudflare free-tier boundaries. Implements a local Python hierarchical section-chunking pipeline, Cloudflare Vectorize (384-dim BGE embeddings), OS Keyring credential injection (zero plaintext .env files), automated DevSecOps checks, and a compile-time synchronized Engineering Logbook.",
-    goals: [
-      "Practised end-to-end Git branching, protected rulesets, automated unit testing (25 Pytest tests, 92%+ coverage), and CI/CD security gates.",
-      `Documented every architectural decision (${adrCount} ADRs) and operational troubleshooting hurdle (${hurdleCount} Hurdles) transparently in the Engineering Logbook.`,
-      "Engineered a $0/month edge inference assistant (@cf/ibm-granite/granite-4.0-h-micro with Gemma fallback), GDPR zero-PII guardrails, and Edge-to-Python schema parity.",
-    ],
-  },
-  {
     title: "Google Cloud End-to-End MLOps: Claims & Transaction QA Triage",
     status: "Live · Phase 4 Complete (Cloud Run Canary, BQML & Scheduled Drift Monitoring)",
     timeline: "Live on GCP (us-central1)",
@@ -49,31 +23,60 @@ const projects = [
       "scikit-learn / XGBoost",
       "FastAPI & Multi-Stage Docker",
       "Artifact Registry & Cloud Run",
-      "Terraform IaC",
+      "Terraform IaC (35 Resources)",
       "Keyless GitHub OIDC (WIF)",
     ],
     description:
-      "Standalone, $0/month steady-state MLOps pipeline for imbalanced claims and financial transaction exception detection (3–4% base rate, evaluated on PR-AUC). Built local-first with a deterministic zero-PII synthetic QA generator, BigQuery ML baseline vs. custom model promotion gate, scale-to-zero Cloud Run canary serving, and automated PSI/KS feature-drift monitoring.",
-    goals: [
-      "Reinforce all 6 domains of the Google Cloud Professional Machine Learning Engineer exam (Target: December 2026) through hands-on architecture and IaC.",
-      `Maintain canonical Specs (${gcpSpecCount} Core Specs), Architectural Decision Records (${gcpAdrCount} ADRs), and Operational Hurdles (${gcpHurdleCount} ${gcpHurdleCount === 1 ? "Hurdle" : "Hurdles"}) in project-gcp-end2end, mirrored one-way into vraidaten.com.`,
-      "Enforce zero static cloud keys (keyless WIF locked to refs/heads/main), non-root slim containers, Trivy/Bandit/pip-audit CI gates, and 100 MiB BigQuery billing caps across 35 zero-drift Terraform resources.",
+      "Standalone, $0/month steady-state MLOps pipeline for imbalanced claims and financial transaction exception detection (1.93% baseline / 7.90% covariate-drift exception rate, evaluated on PR-AUC). Features a deterministic zero-PII synthetic QA generator, BigQuery ML baseline vs. custom HistGradientBoosting promotion gate, IAM-private Cloud Run Gen 2 canary serving with read-only GCS FUSE SHA-256 verification, and weekly Cloud Scheduler PSI/KS feature-drift monitoring persisted to BigQuery.",
+    highlights: [
+      "Provisioned 35 zero-drift Terraform IaC resources with keyless GitHub OIDC Workload Identity Federation (WIF) locked strictly to refs/heads/main—zero static cloud keys.",
+      "Hardened supply chain with non-root multi-stage slim containers, 100 MiB BigQuery billing caps, and automated Trivy, Bandit, Ruff, Mypy, and pip-audit CI gates (0 CVEs).",
+      `Maintained canonical Specs (${gcpSpecCount} Core Specs), Architectural Decision Records (${gcpAdrCount} ADRs), and Operational Hurdles (${gcpHurdleCount} ${gcpHurdleCount === 1 ? "Hurdle" : "Hurdles"}) mirrored one-way into vraidaten.com/logbook.`,
+    ],
+  },
+  {
+    title: "VraiDaten Portfolio & Grounded Edge AI Assistant (vraidaten.com)",
+    status: "Live · v1.0.0 Released · 1.00 Live RAG Eval Baseline",
+    timeline: "Live on Cloudflare Edge",
+    role: "Edge AI, Retrieval Evaluation & DevSecOps",
+    repoUrl: "https://github.com/SatyaIFD/portfolio-project",
+    repoLabel: "View portfolio-project on GitHub",
+    logbookUrl: "/logbook",
+    stack: [
+      "Python 3.13 & Astral uv",
+      "Pytest (47 Tests · 91.9% Cov)",
+      "Astro 7 & Tailwind CSS v4",
+      "Cloudflare Workers & Vectorize",
+      "Workers AI (Granite 4.0 + Gemma)",
+      "Cloudflare WAF & 301 Redirects",
+      "GitHub Actions DevSecOps",
+      "Linux libsecret Keyring",
+    ],
+    description:
+      "Production Cloud ML & MLOps engineering portfolio and grounded Edge RAG assistant operating at $0/month within Cloudflare free-tier boundaries. Combines a Python hierarchical section-chunking and embedding pipeline (384-dim BGE vectors in Cloudflare Vectorize), OS Keyring credential injection (zero plaintext .env files), live deterministic RAG evaluation, and a compile-time synchronized Engineering Logbook.",
+    highlights: [
+      "Built rag_pipeline/evaluate.py benchmarking live Cloudflare Vectorize v2 retrieval and /api/chat SSE streaming: 1.0000 Recall@6, 1.0000 keyword hit rate, 1.0000 OOD refusal accuracy, and 1.0000 PII block rate.",
+      "Enforced 47 Pytest tests (91.9% coverage), protected GitHub rulesets, Ruff/Mypy/Bandit/pip-audit/npm-audit/Trivy gates (0 CVEs), Cloudflare Edge WAF origin pinning, and canonical www-to-apex 301 redirects.",
+      `Documented every architectural choice (${adrCount} ADRs) and resolved production incident (${hurdleCount} Hurdles) alongside primary/fallback Workers AI failover and GDPR PII input guardrails.`,
     ],
   },
 ];
 ---
 
-<Layout title="Projects | Satyajit Chakraborty" description="Live and active practical projects in Cloud Engineering, Cloud ML, and MLOps.">
+<Layout
+  title="Projects | Satyajit Chakraborty"
+  description="Live production systems in Google Cloud MLOps, Terraform IaC, Cloudflare Edge RAG, and DevSecOps."
+>
   <section class="py-6 md:py-10 space-y-10">
     <div class="space-y-3 max-w-3xl">
       <p class="font-mono text-xs uppercase tracking-wider text-brand-accent-light dark:text-brand-accent-dark">
-        Practical Implementation &amp; Roadmap
+        Production Systems &amp; Architecture
       </p>
       <h1 class="text-3xl font-bold tracking-tight text-brand-ink dark:text-brand-cream">
-        Live &amp; Active Projects
+        Live Engineering Projects
       </h1>
       <p class="text-xs sm:text-sm text-brand-ink-muted dark:text-brand-cream-muted leading-relaxed">
-        I focus on building and thoroughly documenting one practical project at a time—recording why each technology was selected, how it was implemented, what problems occurred, and how they were resolved.
+        Reproducible cloud and AI systems built under zero-static-key security, automated CI/CD gates, and $0/month FinOps caps—with every architectural trade-off and production hurdle documented openly.
       </p>
     </div>
 
@@ -99,11 +102,11 @@ const projects = [
 
           <div class="space-y-2">
             <h3 class="text-xs font-mono uppercase tracking-wider font-semibold text-brand-forest-light dark:text-brand-forest-dark">
-              Key Learning &amp; Engineering Objectives
+              Architecture &amp; Engineering Highlights
             </h3>
             <ul class="space-y-1.5 text-xs text-brand-ink-muted dark:text-brand-cream-muted list-disc pl-4">
-              {project.goals.map((g) => (
-                <li>{g}</li>
+              {project.highlights.map((item) => (
+                <li>{item}</li>
               ))}
             </ul>
           </div>
