@@ -7,9 +7,13 @@ Before focusing full-time on cloud and ML systems engineering, he spent 9 years 
 
 - **Location & Timezone:** Born and raised in Kolkata, India (IST · UTC+5:30)
 - **Academic Qualification:** Bachelor of Commerce (Honours) in Accounting and Finance — University of Calcutta
-- **Direct Contact Email:** `contact@vraidaten.com` (Inbound-only routing alias for spam protection; genuine hiring and technical inquiries receive a direct reply from Satyajit's primary email address.)
+
+## Direct Contact & Email
+To contact Satyajit Chakraborty by email or connect directly for Cloud ML, MLOps, Cloud Engineering, or technical inquiries:
+- **Direct Email Address:** `contact@vraidaten.com` (Inbound-only routing alias for spam protection; genuine hiring and technical inquiries receive a direct reply from Satyajit's primary email address.)
 - **LinkedIn:** https://www.linkedin.com/in/satyajitchakraborty91
 - **GitHub:** https://github.com/SatyaIFD
+- **Location & Timezone:** Kolkata, India (IST · UTC+5:30)
 
 ## Live Production Engineering Systems
 - **Live Project (Phase 4 Complete) — Google Cloud End-to-End MLOps: Claims & Transaction QA Triage (`https://github.com/SatyaIFD/project-gcp-end2end`):** Live, $0/month steady-state GCP Always Free Tier (`us-central1`) MLOps pipeline for imbalanced claims and transaction exception detection (1.93% baseline / 7.90% covariate-drift exception rate, evaluated on PR-AUC). Features a deterministic zero-PII synthetic QA generator, BigQuery ML baseline vs. custom `HistGradientBoostingClassifier` quality gate, IAM-private Cloud Run Gen 2 serving with read-only GCS FUSE SHA-256 verification and 90/10 canary rollouts, 35 zero-drift Terraform IaC resources, keyless GitHub OIDC Workload Identity Federation (WIF) locked to `refs/heads/main`, and an automated weekly Cloud Scheduler PSI/KS drift job persisting reports to BigQuery (recorded Phase 4 max PSI `0.9159` on `2026-12-02`). Its canonical Specs, ADRs, and Hurdles mirror one-way into `vraidaten.com/logbook`.
