@@ -1,6 +1,7 @@
 /**
  * Hardened Astro Edge RAG endpoint (/api/chat) with Primary + Fallback model failover,
- * similarity gating, native edge rate limiting, and GDPR-compliant structured telemetry.
+ * code-level Origin validation, strict JSON schema handling, similarity gating,
+ * native edge rate limiting, and GDPR-compliant structured telemetry.
  */
 import type { APIRoute } from "astro";
 import { env as cfEnv } from "cloudflare:workers";
@@ -100,6 +101,7 @@ function buildCorsHeaders(
     "Access-Control-Allow-Origin": allowedOrigin || "https://vraidaten.com",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
+    Vary: "Origin",
     "X-Request-Id": requestId,
   };
 }
@@ -159,9 +161,24 @@ export const POST: APIRoute = async ({ request }) => {
   const runtimeEnv = cfEnv as unknown as RuntimeEnv;
   const startTime = Date.now();
   const requestId = crypto.randomUUID();
-  const corsHeaders = buildCorsHeaders(runtimeEnv.ALLOWED_ORIGIN, requestId);
+  const allowedOrigin = runtimeEnv.ALLOWED_ORIGIN || "https://vraidaten.com";
+  const corsHeaders = buildCorsHeaders(allowedOrigin, requestId);
 
   try {
+    const requestOrigin = request.headers.get("Origin");
+    if (requestOrigin !== allowedOrigin) {
+      logStructuredEvent(
+        requestId,
+        "origin_rejected",
+        HTTP_FORBIDDEN,
+        Date.now() - startTime
+      );
+      return new Response("Forbidden: Invalid or missing Origin.", {
+        status: HTTP_FORBIDDEN,
+        headers: corsHeaders,
+      });
+    }
+
     if (runtimeEnv.RATE_LIMITER) {
       const clientKey = request.headers.get("CF-Connecting-IP") || "anonymous";
       const { success } = await runtimeEnv.RATE_LIMITER.limit({
@@ -181,8 +198,30 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
-    const body = (await request.json()) as { prompt?: unknown };
-    if (typeof body.prompt !== "string") {
+    let parsedBody: unknown;
+    try {
+      parsedBody = await request.json();
+    } catch {
+      logStructuredEvent(
+        requestId,
+        "invalid_json_body",
+        HTTP_BAD_REQUEST,
+        Date.now() - startTime
+      );
+      return new Response("Invalid JSON request body.", {
+        status: HTTP_BAD_REQUEST,
+        headers: corsHeaders,
+      });
+    }
+
+    const rawPrompt =
+      typeof parsedBody === "object" &&
+      parsedBody !== null &&
+      !Array.isArray(parsedBody)
+        ? (parsedBody as Record<string, unknown>).prompt
+        : undefined;
+
+    if (typeof rawPrompt !== "string") {
       logStructuredEvent(
         requestId,
         "invalid_schema_type",
@@ -195,7 +234,7 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
-    const cleanedPrompt = body.prompt.trim();
+    const cleanedPrompt = rawPrompt.trim();
     const maxLen = Number.parseInt(runtimeEnv.MAX_PROMPT_LENGTH || "250", 10);
 
     if (cleanedPrompt.length === 0 || cleanedPrompt.length > maxLen) {
@@ -272,7 +311,7 @@ export const POST: APIRoute = async ({ request }) => {
       "You are Satyajit Chakraborty's portfolio AI assistant. Answer clearly and concisely using ONLY the verified context below.",
       "Rules:",
       "1. Answer every part of multi-part questions whenever covered in the context.",
-      "2. Strictly distinguish between TCS employer awards (BPS Star Performance, Service & Commitment, Xcelerate Warrior, Internal Dedication) and external technical certifications or learning milestones (Cisco Linux Essentials, IBM Machine Learning with Python, Simplilearn Master's Program for Data Scientist, and his in-progress Google Cloud Professional Machine Learning Engineer study track targeted for December 2026).",
+      "2. Strictly distinguish between TCS employer awards (BPS Star Performance, Service & Commitment, Xcelerate Warrior, Internal Dedication) and external technical certifications or learning milestones (Cisco Linux Essentials, IBM Machine Learning with Python, Simplilearn Master's Program for Data Scientist, and his in-progress Google Cloud Professional Machine Learning Engineer study track).",
       "3. Clearly separate completed milestones from in-progress study tracks or planned projects—never state that he has passed an unattempted exam.",
       "4. Format lists cleanly using '- **Title:** brief description'.",
       "5. Keep answers concise (under 200 words when possible) and always finish every sentence cleanly.",
