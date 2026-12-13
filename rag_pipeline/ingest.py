@@ -15,6 +15,8 @@ DEFAULT_DOCS_DIR = "docs"
 DEFAULT_OUTPUT_FILE = "rag_pipeline/vectorize_payload.jsonl"
 GIT_DIR_PATH = ".git"
 GIT_HEAD_PATH = ".git/HEAD"
+GIT_PACKED_REFS_PATH = ".git/packed-refs"
+PACKED_REF_MIN_PARTS = 2
 GIT_REF_PREFIX = "ref: "
 SHORT_SHA_LENGTH = 7
 
@@ -30,6 +32,23 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+def _resolve_packed_ref(ref_rel_path: str) -> str | None:
+    """Resolves a Git ref path from .git/packed-refs if present."""
+    packed_refs_file = Path(GIT_PACKED_REFS_PATH)
+    if not packed_refs_file.exists():
+        return None
+
+    for raw_line in packed_refs_file.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith(("#", "^")):
+            continue
+        parts = line.split()
+        if len(parts) >= PACKED_REF_MIN_PARTS and parts[1] == ref_rel_path:
+            return parts[0][:SHORT_SHA_LENGTH]
+
+    return None
+
+
 def get_current_git_commit() -> str:
     """Retrieves the current short Git commit SHA directly from .git/HEAD."""
     head_file = Path(GIT_HEAD_PATH)
@@ -41,10 +60,15 @@ def get_current_git_commit() -> str:
     if head_content.startswith(GIT_REF_PREFIX):
         ref_rel_path = head_content.removeprefix(GIT_REF_PREFIX)
         ref_path = Path(GIT_DIR_PATH) / ref_rel_path
-        if not ref_path.exists():
-            logger.error(f"Git ref file not found: {ref_path}")
-            sys.exit(1)
-        return ref_path.read_text(encoding="utf-8").strip()[:SHORT_SHA_LENGTH]
+        if ref_path.exists():
+            return ref_path.read_text(encoding="utf-8").strip()[:SHORT_SHA_LENGTH]
+
+        packed_sha = _resolve_packed_ref(ref_rel_path)
+        if packed_sha is not None:
+            return packed_sha
+
+        logger.error(f"Git ref file not found: {ref_path}")
+        sys.exit(1)
 
     return head_content[:SHORT_SHA_LENGTH]
 

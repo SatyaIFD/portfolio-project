@@ -19,6 +19,8 @@ from rag_pipeline.embed import (
 
 HTTP_BAD_REQUEST = 400
 EXPECTED_RECORDS = 2
+BATCH_SIZE_TWO = 2
+INVALID_BATCH_SIZE = 0
 
 
 class DummyResponse:
@@ -109,6 +111,72 @@ def test_fetch_embeddings_bad_dimension(
 
     with pytest.raises(ValueError, match="Invalid vector dimension"):
         fetch_embeddings(["hello"], "acc-123", "cred-123")
+
+
+def test_fetch_embeddings_batches_multiple_requests(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    recorded_batches: list[list[str]] = []
+    batch_markers = {
+        "t1": 0.11,
+        "t2": 0.12,
+        "t3": 0.21,
+        "t4": 0.22,
+        "t5": 0.31,
+    }
+
+    class RecordingConnection(DummyConnection):
+        def __init__(self) -> None:
+            super().__init__(DummyResponse(HTTP_OK, {"result": {"data": []}}))
+
+        def request(
+            self,
+            method: str,
+            url: str,
+            body: str | None = None,
+            headers: dict[str, str] | None = None,
+        ) -> None:
+            super().request(method, url, body=body, headers=headers)
+            assert body is not None
+            batch_texts: list[str] = json.loads(body)["text"]
+            recorded_batches.append(batch_texts)
+            vectors = [
+                [batch_markers[text]] * EXPECTED_DIMENSIONS for text in batch_texts
+            ]
+            self._response = DummyResponse(HTTP_OK, {"result": {"data": vectors}})
+
+    monkeypatch.setattr(
+        http.client,
+        "HTTPSConnection",
+        lambda *a, **kw: RecordingConnection(),
+    )
+
+    texts = ["t1", "t2", "t3", "t4", "t5"]
+    expected_batches = [["t1", "t2"], ["t3", "t4"], ["t5"]]
+    result = fetch_embeddings(texts, "acc-123", "cred-123", batch_size=BATCH_SIZE_TWO)
+
+    assert recorded_batches == expected_batches
+    assert len(result) == len(texts)
+    assert [vec[0] for vec in result] == [batch_markers[t] for t in texts]
+    assert all(len(vec) == EXPECTED_DIMENSIONS for vec in result)
+
+
+def test_fetch_embeddings_empty_input_skips_http(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _fail_if_called(*args: Any, **kwargs: Any) -> DummyConnection:
+        pytest.fail("HTTPSConnection should not be called for empty input")
+
+    monkeypatch.setattr(http.client, "HTTPSConnection", _fail_if_called)
+
+    assert fetch_embeddings([], "acc-123", "cred-123") == []
+
+
+def test_fetch_embeddings_invalid_batch_size() -> None:
+    with pytest.raises(ValueError, match="batch_size"):
+        fetch_embeddings(
+            ["hello"], "acc-123", "cred-123", batch_size=INVALID_BATCH_SIZE
+        )
 
 
 def test_build_vectorize_ndjson_missing_file(tmp_path: Path) -> None:

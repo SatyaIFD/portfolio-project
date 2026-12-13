@@ -16,6 +16,7 @@ CF_API_HOST = "api.cloudflare.com"
 HTTP_OK = 200
 EXPECTED_DIMENSIONS = 384
 REQUEST_TIMEOUT_SECONDS = 30
+DEFAULT_BATCH_SIZE = 50
 
 logging.basicConfig(
     level=logging.INFO,
@@ -28,19 +29,13 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def fetch_embeddings(
-    texts: list[str],
-    account_id: str,
-    cf_credential: str,
-    model: str = DEFAULT_EMBEDDING_MODEL,
+def _fetch_embedding_batch(
+    batch_texts: list[str],
+    endpoint: str,
+    headers: dict[str, str],
 ) -> list[list[float]]:
-    """Requests batch embeddings from Cloudflare Workers AI REST API."""
-    endpoint = f"/client/v4/accounts/{account_id}/ai/run/{model}"
-    payload = json.dumps({"text": texts})
-    headers = {
-        "Authorization": f"Bearer {cf_credential}",
-        "Content-Type": "application/json",
-    }
+    """Requests embeddings for a single batch from Cloudflare Workers AI."""
+    payload = json.dumps({"text": batch_texts})
 
     conn = http.client.HTTPSConnection(CF_API_HOST, timeout=REQUEST_TIMEOUT_SECONDS)
     try:
@@ -56,9 +51,9 @@ def fetch_embeddings(
 
     parsed = json.loads(raw_body)
     vectors: list[list[float]] = parsed.get("result", {}).get("data", [])
-    if len(vectors) != len(texts):
+    if len(vectors) != len(batch_texts):
         raise ValueError(
-            f"Vector count mismatch: expected {len(texts)}, got {len(vectors)}"
+            f"Vector count mismatch: expected {len(batch_texts)}, got {len(vectors)}"
         )
 
     for vec in vectors:
@@ -68,6 +63,34 @@ def fetch_embeddings(
             )
 
     return vectors
+
+
+def fetch_embeddings(
+    texts: list[str],
+    account_id: str,
+    cf_credential: str,
+    model: str = DEFAULT_EMBEDDING_MODEL,
+    batch_size: int = DEFAULT_BATCH_SIZE,
+) -> list[list[float]]:
+    """Requests batch embeddings from Cloudflare Workers AI REST API."""
+    if batch_size <= 0:
+        raise ValueError(f"batch_size must be positive, got {batch_size}")
+
+    if not texts:
+        return []
+
+    endpoint = f"/client/v4/accounts/{account_id}/ai/run/{model}"
+    headers = {
+        "Authorization": f"Bearer {cf_credential}",
+        "Content-Type": "application/json",
+    }
+
+    all_vectors: list[list[float]] = []
+    for idx in range(0, len(texts), batch_size):
+        batch = texts[idx : idx + batch_size]
+        all_vectors.extend(_fetch_embedding_batch(batch, endpoint, headers))
+
+    return all_vectors
 
 
 def build_vectorize_ndjson(

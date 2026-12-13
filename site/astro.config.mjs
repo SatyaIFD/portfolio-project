@@ -11,6 +11,7 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
   adapter: cloudflare({
-    imageService: 'compile'
+    imageService: 'compile',
+    prerenderEnvironment: 'node'
   })
 });

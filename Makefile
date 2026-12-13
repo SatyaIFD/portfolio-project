@@ -35,6 +35,7 @@ sync-vectors:
 > uv run --isolated python -m rag_pipeline.ingest
 > CLOUDFLARE_ACCOUNT_ID="$$(secret-tool lookup project vraidaten-portfolio key cloudflare_account_id)" CF_AI_CREDENTIAL="$$(secret-tool lookup project vraidaten-portfolio key cf_ai_credential)" uv run --isolated python -m rag_pipeline.embed
 > CLOUDFLARE_ACCOUNT_ID="$$(secret-tool lookup project vraidaten-portfolio key cloudflare_account_id)" CLOUDFLARE_API_TOKEN="$$(secret-tool lookup project vraidaten-portfolio key cf_ai_credential)" npx --prefix site wrangler vectorize upsert vraidaten-index --file="$$(pwd)/rag_pipeline/vectorize_vectors.ndjson"
+> CLOUDFLARE_ACCOUNT_ID="$$(secret-tool lookup project vraidaten-portfolio key cloudflare_account_id)" CF_AI_CREDENTIAL="$$(secret-tool lookup project vraidaten-portfolio key cf_ai_credential)" uv run --isolated python -m rag_pipeline.prune
 
 evaluate:
 > CLOUDFLARE_ACCOUNT_ID="$$(secret-tool lookup project vraidaten-portfolio key cloudflare_account_id)" CF_AI_CREDENTIAL="$$(secret-tool lookup project vraidaten-portfolio key cf_ai_credential)" RAG_REQUEST_DELAY_SECONDS="$(RAG_REQUEST_DELAY_SECONDS)" uv run --isolated python -m rag_pipeline.evaluate
