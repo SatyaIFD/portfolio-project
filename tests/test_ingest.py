@@ -31,6 +31,47 @@ def test_get_current_git_commit_branch_ref(
     assert get_current_git_commit() == "1234567"
 
 
+def test_get_current_git_commit_packed_ref(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    git_dir = tmp_path / ".git"
+    git_dir.mkdir(parents=True)
+    (git_dir / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+    (git_dir / "packed-refs").write_text(
+        "\n".join(
+            [
+                "# pack-refs with: peeled fully-peeled sorted",
+                "abcdef0123456789 refs/heads/other",
+                "^fedcba9876543210",
+                "1234567890abcdef refs/heads/main",
+                "^9999999999999999",
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    assert get_current_git_commit() == "1234567"
+
+
+def test_get_current_git_commit_packed_ref_missing_target(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    git_dir = tmp_path / ".git"
+    git_dir.mkdir(parents=True)
+    (git_dir / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+    (git_dir / "packed-refs").write_text(
+        "# pack-refs with: peeled fully-peeled sorted\n"
+        "abcdef0123456789 refs/heads/other\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(SystemExit):
+        get_current_git_commit()
+
+
 def test_get_current_git_commit_detached_head(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
