@@ -22,9 +22,9 @@
 
 - **Pure-Python Packed-Refs Fallback (`rag_pipeline/ingest.py`):** Added `_resolve_packed_ref()` to parse `.git/packed-refs` (skipping `#` comments and `^` peeled lines) when a loose ref file is absent, keeping zero `subprocess` calls for Bandit hygiene.
 - **Defensive Embedding Batching (`rag_pipeline/embed.py`):** Split single-batch requests into `_fetch_embedding_batch()` and batched `fetch_embeddings()` at `DEFAULT_BATCH_SIZE = 50` with empty-input short-circuiting and positive-size validation.
-- **Automated Stale Vector Pruning (`rag_pipeline/prune.py` + `Makefile`):** Added a stdlib-only Vectorize v2 pruning module using paginated `/list` and batched `/delete_by_ids` (with an empty-payload safety guard) wired into `make sync-vectors` immediately after upsert.
+- **Automated Stale Vector Pruning (`rag_pipeline/prune.py` + `Makefile`):** Added a stdlib-only Vectorize v2 pruning module using paginated `/list` and batched `/delete_by_ids` (with an empty-payload safety guard and exponential-backoff retries on transient `429`/`502`/`503`/`504` post-upsert snapshot delays) wired into `make sync-vectors` immediately after upsert.
 - **Offline CI Build Gate (`site/astro.config.mjs` + `ci-secops.yml`):** Set `prerenderEnvironment: 'node'` in `@astrojs/cloudflare` so static routes prerender offline while on-demand Worker routes (`/api/chat`, `/api/health`) remain on `workerd`, and added `npm --prefix site run build` to GitHub Actions CI.
-- **Test Coverage:** Expanded the Python test suite from `47` to `65` passing tests (`93.17%` total coverage: `ingest.py` `88%`, `embed.py` `99%`, `prune.py` `97%`).
+- **Test Coverage:** Expanded the Python test suite from `47` to `68` passing tests (`93.14%` total coverage: `ingest.py` `88%`, `embed.py` `99%`, `prune.py` `97%`).
 
 ## Prevention
 
