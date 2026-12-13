@@ -7,6 +7,7 @@ import json
 import logging
 import os
 import sys
+import time
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -15,9 +16,12 @@ DEFAULT_INDEX_NAME = "vraidaten-index"
 CF_API_HOST = "api.cloudflare.com"
 HTTP_OK = 200
 REQUEST_TIMEOUT_SECONDS = 30
+RETRYABLE_HTTP_STATUSES = frozenset({429, 502, 503, 504})
+MAX_RETRIES = 3
+RETRY_BACKOFF_SECONDS = 2.0
+BACKOFF_BASE = 2
 DEFAULT_LIST_PAGE_SIZE = 1000
 DEFAULT_DELETE_BATCH_SIZE = 100
-MIN_LIST_RECORD_PARTS = 2
 
 logging.basicConfig(
     level=logging.INFO,
@@ -36,29 +40,41 @@ def _request_json(
     cf_credential: str,
     body: str | None = None,
 ) -> dict[str, object]:
-    """Executes a JSON request against the Cloudflare REST API."""
+    """Executes a JSON request against the Cloudflare REST API with retries."""
     headers = {
         "Authorization": f"Bearer {cf_credential}",
         "Content-Type": "application/json",
     }
-    conn = http.client.HTTPSConnection(CF_API_HOST, timeout=REQUEST_TIMEOUT_SECONDS)
-    try:
-        conn.request(method, endpoint, body=body, headers=headers)
-        response = conn.getresponse()
-        raw_body = response.read().decode("utf-8")
-    finally:
-        conn.close()
 
-    if response.status != HTTP_OK:
+    for attempt in range(1, MAX_RETRIES + 1):
+        conn = http.client.HTTPSConnection(CF_API_HOST, timeout=REQUEST_TIMEOUT_SECONDS)
+        try:
+            conn.request(method, endpoint, body=body, headers=headers)
+            response = conn.getresponse()
+            raw_body = response.read().decode("utf-8")
+        finally:
+            conn.close()
+
+        if response.status == HTTP_OK:
+            parsed: dict[str, object] = json.loads(raw_body)
+            if parsed.get("success") is False:
+                logger.error(f"Cloudflare API unsuccessful response: {raw_body}")
+                raise RuntimeError("Cloudflare API returned success=false")
+            return parsed
+
+        if response.status in RETRYABLE_HTTP_STATUSES and attempt < MAX_RETRIES:
+            delay = RETRY_BACKOFF_SECONDS * (BACKOFF_BASE ** (attempt - 1))
+            logger.warning(
+                f"Retryable Cloudflare status {response.status} on attempt "
+                f"{attempt}/{MAX_RETRIES}; sleeping {delay}s before retry."
+            )
+            time.sleep(delay)
+            continue
+
         logger.error(f"Cloudflare API error ({response.status}): {raw_body}")
         raise RuntimeError(f"Cloudflare request failed with status {response.status}")
 
-    parsed: dict[str, object] = json.loads(raw_body)
-    if parsed.get("success") is False:
-        logger.error(f"Cloudflare API unsuccessful response: {raw_body}")
-        raise RuntimeError("Cloudflare API returned success=false")
-
-    return parsed
+    raise RuntimeError("Cloudflare request failed after exhausting retries")
 
 
 def load_active_ids(payload_path: Path) -> set[str]:

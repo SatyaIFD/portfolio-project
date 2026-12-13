@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import time as stdlib_time
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,8 @@ import pytest
 
 from rag_pipeline.prune import (
     HTTP_OK,
+    MAX_RETRIES,
+    RETRY_BACKOFF_SECONDS,
     delete_vector_ids,
     list_live_vector_ids,
     load_active_ids,
@@ -19,11 +22,13 @@ from rag_pipeline.prune import (
 )
 
 HTTP_BAD_REQUEST = 400
+HTTP_GATEWAY_TIMEOUT = 504
 DELETE_BATCH_SIZE_TWO = 2
 INVALID_BATCH_SIZE = 0
 EXPECTED_ACTIVE_COUNT = 2
 EXPECTED_LIVE_COUNT = 3
 EXPECTED_DELETED_COUNT = 3
+SINGLE_ATTEMPT_COUNT = 1
 
 
 class DummyResponse:
@@ -159,6 +164,106 @@ def test_list_live_vector_ids_http_error(monkeypatch: pytest.MonkeyPatch) -> Non
 
     with pytest.raises(RuntimeError, match="status 400"):
         list_live_vector_ids("acc-123", "vraidaten-index", "cred-123")
+
+
+def test_list_live_vector_ids_retries_transient_504(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sleeps: list[float] = []
+    attempts = 0
+
+    class RetryThenOkConnection(DummyConnection):
+        def __init__(self) -> None:
+            super().__init__(DummyResponse(HTTP_GATEWAY_TIMEOUT, {"success": False}))
+
+        def request(
+            self,
+            method: str,
+            url: str,
+            body: str | None = None,
+            headers: dict[str, str] | None = None,
+        ) -> None:
+            nonlocal attempts
+            super().request(method, url, body=body, headers=headers)
+            attempts += 1
+            if attempts == SINGLE_ATTEMPT_COUNT:
+                self._response = DummyResponse(HTTP_GATEWAY_TIMEOUT, {"success": False})
+            else:
+                self._response = DummyResponse(
+                    HTTP_OK,
+                    {
+                        "success": True,
+                        "result": {
+                            "vectors": [{"id": "vec-recovered"}],
+                            "isTruncated": False,
+                            "nextCursor": None,
+                        },
+                    },
+                )
+
+    monkeypatch.setattr(
+        http.client,
+        "HTTPSConnection",
+        lambda *a, **kw: RetryThenOkConnection(),
+    )
+    monkeypatch.setattr(stdlib_time, "sleep", sleeps.append)
+
+    live_ids = list_live_vector_ids("acc-123", "vraidaten-index", "cred-123")
+    assert live_ids == {"vec-recovered"}
+    assert sleeps == [RETRY_BACKOFF_SECONDS]
+
+
+def test_list_live_vector_ids_exhausts_retries_on_persistent_504(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sleeps: list[float] = []
+    dummy_resp = DummyResponse(HTTP_GATEWAY_TIMEOUT, {"success": False})
+    monkeypatch.setattr(
+        http.client,
+        "HTTPSConnection",
+        lambda *a, **kw: DummyConnection(dummy_resp),
+    )
+    monkeypatch.setattr(stdlib_time, "sleep", sleeps.append)
+
+    with pytest.raises(RuntimeError, match="504"):
+        list_live_vector_ids("acc-123", "vraidaten-index", "cred-123")
+
+    assert len(sleeps) == MAX_RETRIES - SINGLE_ATTEMPT_COUNT
+
+
+def test_list_live_vector_ids_does_not_retry_client_400(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sleeps: list[float] = []
+    call_count = 0
+
+    class CountingBadRequestConnection(DummyConnection):
+        def __init__(self) -> None:
+            super().__init__(DummyResponse(HTTP_BAD_REQUEST, {"success": False}))
+
+        def request(
+            self,
+            method: str,
+            url: str,
+            body: str | None = None,
+            headers: dict[str, str] | None = None,
+        ) -> None:
+            nonlocal call_count
+            super().request(method, url, body=body, headers=headers)
+            call_count += 1
+
+    monkeypatch.setattr(
+        http.client,
+        "HTTPSConnection",
+        lambda *a, **kw: CountingBadRequestConnection(),
+    )
+    monkeypatch.setattr(stdlib_time, "sleep", sleeps.append)
+
+    with pytest.raises(RuntimeError, match="400"):
+        list_live_vector_ids("acc-123", "vraidaten-index", "cred-123")
+
+    assert sleeps == []
+    assert call_count == SINGLE_ATTEMPT_COUNT
 
 
 def test_delete_vector_ids_batches_in_sorted_order(
