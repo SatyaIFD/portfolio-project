@@ -1,2 +1,2 @@
-# Hurdle 017: Unpatched upstream advisory in picomatch (build-time only)
+# Build-time only picomatch<=4.0.7 advisory (GHSA-fc5q-39xc-vjpf); see docs/projects/vraidaten-portfolio/known-limitations.md
 CVE-2026-112366
