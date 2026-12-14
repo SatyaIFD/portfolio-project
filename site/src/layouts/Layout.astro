@@ -8,8 +8,10 @@ interface Props {
 
 const {
   title,
-  description = "Satyajit Chakraborty — Business Operations (9.5 yrs TCS) transitioning to Cloud Engineering & MLOps",
+  description = "Satyajit Chakraborty — Cloud ML & MLOps Engineer backed by 9 years and 5 months of regulated enterprise operations at TCS BPS.",
 } = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://vraidaten.com").toString();
 
 const starterPrompts = [
   "What is Satyajit's background at TCS and what roles is he targeting?",
@@ -26,6 +28,15 @@ const starterPrompts = [
     <link rel="icon" type="image/svg+xml" href="/Favi2.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VraiDaten — Satyajit Chakraborty" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <script is:inline>
@@ -120,7 +131,7 @@ const starterPrompts = [
       <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-brand-paper/60 dark:bg-brand-slate/60">
         <div class="flex justify-start">
           <div class="max-w-[88%] rounded-xl rounded-bl-sm bg-brand-surface dark:bg-brand-slate-surface border border-brand-border dark:border-brand-slate-border px-3.5 py-2.5 text-xs text-brand-ink dark:text-brand-cream leading-relaxed">
-            Hi! I am grounded in Satyajit&apos;s verified profile, ADRs, and troubleshooting logs. Click a question below or ask anything about his 9.5 years at TCS, his Cloud/MLOps learning path, or this site&apos;s architecture.
+            Hi! I am grounded in Satyajit&apos;s verified profile, ADRs, and troubleshooting logs. Click a question below or ask anything about his 9 years and 5 months at TCS, his Cloud/MLOps architecture, or this site&apos;s architecture.
           </div>
         </div>
       </div>

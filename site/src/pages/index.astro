@@ -41,7 +41,7 @@ const shippedSystems = [
   },
   {
     badge: "Live on Cloudflare Edge · v1.0.0",
-    metric: "1.00 Recall@6 · 47 Tests · 0 CVEs",
+    metric: "1.00 Recall@6 (10-case) · 68 Tests · 0 High/Crit CVEs",
     title: "VraiDaten Portfolio & Grounded Edge RAG Assistant (vraidaten.com)",
     summary:
       "Hardened Astro 7 + Cloudflare Workers + Vectorize RAG platform operating at $0/month. Implements hierarchical Markdown chunking, 384-dim BGE embeddings, primary/fallback Workers AI streaming (Granite 4.0 Micro + Gemma failover), GDPR PII input blocking, Edge WAF origin pinning, canonical www-to-apex 301 routing, and a live 10-case deterministic evaluation harness.",
@@ -63,7 +63,7 @@ const skillTiers: SkillTier[] = [
         text: "Cloudflare Edge AI & Security: Workers, Vectorize (384-dim BGE), Workers AI SSE streaming, Edge WAF, canonical 301 redirect rules & deterministic RAG evaluation (Recall@6, refusal, PII guard)",
       },
       {
-        text: "Python 3.13, FastAPI, scikit-learn, Astral uv, multi-stage non-root Docker & automated Pytest suites (91%+ coverage)",
+        text: "Python 3.13, FastAPI, scikit-learn, Astral uv, multi-stage non-root Docker & automated Pytest suites (93%+ coverage)",
       },
       {
         text: "DevSecOps CI/CD: GitHub Actions, ruff, mypy, bandit, pip-audit, npm audit, Trivy container scanning, detect-secrets & Linux libsecret OS Keyring",
@@ -120,7 +120,7 @@ const skillTiers: SkillTier[] = [
 const tcsExperience = [
   {
     role: "Senior Associate – Information Process Enabler",
-    project: "UK National Employment Savings Trust (NEST) Pension Administration",
+    project: "Regulated UK National Pension Administration",
     highlights: [
       "Enforced strict GDPR data confidentiality, authorization controls, and auditability across UK pension contributions, transfers, and fund allocations.",
       "Investigated operational exceptions and data discrepancies under strict turnaround SLAs (TAT), performing root-cause validation and reconciliation.",
@@ -130,7 +130,7 @@ const tcsExperience = [
   },
   {
     role: "Process Associate",
-    project: "Bank of America & US Healthcare Operations",
+    project: "Regulated US Banking & Healthcare Operations",
     highlights: [
       "Validated high-volume US healthcare claims, medical billing records, and Explanation of Benefits (EOBs) under strict HIPAA privacy compliance.",
       "Executed manual-to-digital data validation and quality assurance checks to detect upstream schema and policy discrepancies.",
@@ -181,7 +181,7 @@ const tcsAwards: AwardItem[] = [
   },
   {
     title: "Internal Dedication Award",
-    detail: "Project recognition received on the Bank of America HIPAA healthcare operations engagement.",
+    detail: "Project recognition received on the regulated US healthcare operations (HIPAA) engagement.",
     certificates: [],
   },
 ];
@@ -199,7 +199,7 @@ const targetRoles = [
 
 <Layout
   title="Satyajit Chakraborty | Cloud ML, MLOps & Edge AI Systems Engineer"
-  description="Cloud ML & MLOps Engineer building reproducible GCP infrastructure, zero-CVE DevSecOps pipelines, and grounded Edge RAG systems—backed by 9+ years in regulated UK/US financial and healthcare operations."
+  description="Cloud ML & MLOps Engineer building reproducible GCP infrastructure, hardened DevSecOps pipelines, and grounded Edge RAG systems—backed by 9+ years in regulated UK/US financial and healthcare operations."
 >
   <!-- Hero -->
   <section class="py-6 md:py-10 space-y-6">
@@ -217,10 +217,10 @@ const targetRoles = [
 
       <div class="space-y-3 text-sm md:text-base text-brand-ink-muted dark:text-brand-cream-muted leading-relaxed">
         <p>
-          I architect and operate reproducible <strong class="font-semibold text-brand-ink dark:text-brand-cream">Google Cloud MLOps pipelines</strong> and <strong class="font-semibold text-brand-ink dark:text-brand-cream">Cloudflare Edge RAG systems</strong> under strict security, testing, and FinOps constraints—shipping 35 zero-drift Terraform resources, keyless GitHub OIDC deployments, 90/10 Cloud Run canaries, automated PSI/KS drift monitoring, and a live RAG evaluation harness verified at <strong class="font-semibold text-brand-ink dark:text-brand-cream">1.00 Recall@6 and 0 CVEs</strong>.
+          I architect and operate reproducible <strong class="font-semibold text-brand-ink dark:text-brand-cream">Google Cloud MLOps pipelines</strong> and <strong class="font-semibold text-brand-ink dark:text-brand-cream">Cloudflare Edge RAG systems</strong> under strict security, testing, and FinOps constraints—shipping 35 zero-drift Terraform resources, keyless GitHub OIDC deployments, 90/10 Cloud Run canaries, automated PSI/KS drift monitoring, and a 10-case live RAG evaluation harness verified at <strong class="font-semibold text-brand-ink dark:text-brand-cream">1.00 Recall@6</strong> with <strong class="font-semibold text-brand-ink dark:text-brand-cream">0 high/critical CVEs</strong>.
         </p>
         <p>
-          Prior to dedicated cloud and ML systems engineering, I spent <strong class="font-semibold text-brand-ink dark:text-brand-cream">9 years and 5 months at Tata Consultancy Services (TCS BPS)</strong> across regulated UK pension administration (NEST, GDPR) and US healthcare claims (HIPAA), including direct workflow specification with RPA engineering teams. That regulated-domain discipline drives how I design audit-first data contracts, failure documentation, and verifiable ML deployments.
+          Prior to dedicated cloud and ML systems engineering, I spent <strong class="font-semibold text-brand-ink dark:text-brand-cream">9 years and 5 months at Tata Consultancy Services (TCS BPS)</strong> across regulated UK pension administration (GDPR) and US healthcare claims (HIPAA), including direct workflow specification with RPA engineering teams. That regulated-domain discipline drives how I design audit-first data contracts, failure documentation, and verifiable ML deployments.
         </p>
       </div>
 

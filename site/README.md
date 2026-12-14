@@ -1,43 +1,15 @@
-# Astro Starter Kit: Minimal
+# VraiDaten Edge Frontend & Worker (`site/`)
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Astro 7 + Tailwind CSS v4 + Cloudflare Workers package powering **[https://vraidaten.com](https://vraidaten.com)** and its grounded Edge RAG API (`/api/chat`, `/api/health`).
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+For full system architecture, DevSecOps gates, and RAG ingestion/evaluation documentation, see the root [`README.md`](../README.md) and [`docs/projects/vraidaten-portfolio/`](../docs/projects/vraidaten-portfolio/).
 
-## 🚀 Project Structure
+## Local Commands (Run from Repository Root)
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| Command | Action |
+| :--- | :--- |
+| `npm --prefix site ci` | Clean install from `site/package-lock.json` |
+| `npm --prefix site run typecheck` | Generate Wrangler binding types (`wrangler types`), run `astro sync`, and check TypeScript (`tsc --noEmit`) |
+| `npm --prefix site run build` | Offline static prerender (`prerenderEnvironment: 'node'`) + Cloudflare Worker bundle output to `site/dist/` |
+| `npm --prefix site audit --audit-level=high` | Check production/dev dependencies for High/Critical advisories |
+| `make deploy` | Build and deploy Worker + static assets to `vraidaten.com` using Linux `libsecret` OS Keyring credentials |

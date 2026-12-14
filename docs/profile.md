@@ -1,9 +1,9 @@
 # Satyajit Chakraborty — Cloud ML, MLOps & Edge AI Systems Profile
 
 ## Professional Summary
-Satyajit Chakraborty is a Cloud ML and MLOps Engineer based in Kolkata, India (IST / UTC+5:30), building reproducible Google Cloud infrastructure, zero-CVE DevSecOps pipelines, and grounded Cloudflare Edge RAG systems.
+Satyajit Chakraborty is a Cloud ML and MLOps Engineer based in Kolkata, India (IST / UTC+5:30), building reproducible Google Cloud infrastructure, hardened DevSecOps pipelines (0 high/critical CVEs), and grounded Cloudflare Edge RAG systems.
 
-Before focusing full-time on cloud and ML systems engineering, he spent 9 years and 5 months at Tata Consultancy Services (TCS BPS, July 2015 – December 2024) in regulated UK pension administration (NEST, GDPR) and US healthcare claims operations (HIPAA), including direct workflow specification with Robotic Process Automation (RPA) teams. He combines that regulated-domain operational discipline with hands-on Terraform IaC, Docker, FastAPI, BigQuery ML, Cloud Run canary deployments, and deterministic RAG evaluation.
+Before focusing full-time on cloud and ML systems engineering, he spent 9 years and 5 months at Tata Consultancy Services (TCS BPS, July 2015 – December 2024) in regulated UK pension administration (GDPR) and US healthcare claims operations (HIPAA), including direct workflow specification with Robotic Process Automation (RPA) teams. He combines that regulated-domain operational discipline with hands-on Terraform IaC, Docker, FastAPI, BigQuery ML, Cloud Run canary deployments, and deterministic RAG evaluation.
 
 - **Location & Timezone:** Born and raised in Kolkata, India (IST · UTC+5:30)
 - **Academic Qualification:** Bachelor of Commerce (Honours) in Accounting and Finance — University of Calcutta
@@ -17,17 +17,17 @@ To contact Satyajit Chakraborty by email or connect directly for Cloud ML, MLOps
 
 ## Live Production Engineering Systems
 - **Live Project (Phase 4 Complete) — Google Cloud End-to-End MLOps: Claims & Transaction QA Triage (`https://github.com/SatyaIFD/project-gcp-end2end`):** Live, $0/month steady-state GCP Always Free Tier (`us-central1`) MLOps pipeline for imbalanced claims and transaction exception detection (1.93% baseline / 7.90% covariate-drift exception rate, evaluated on PR-AUC). Features a deterministic zero-PII synthetic QA generator, BigQuery ML baseline vs. custom `HistGradientBoostingClassifier` quality gate, IAM-private Cloud Run Gen 2 serving with read-only GCS FUSE SHA-256 verification and 90/10 canary rollouts, 35 zero-drift Terraform IaC resources, keyless GitHub OIDC Workload Identity Federation (WIF) locked to `refs/heads/main`, and an automated weekly Cloud Scheduler PSI/KS drift job persisting reports to BigQuery (recorded Phase 4 max PSI `0.9159` on `2026-12-02`). Its canonical Specs, ADRs, and Hurdles mirror one-way into `vraidaten.com/logbook`.
-- **Live Released Project (`v1.0.0`) — VraiDaten Portfolio & Edge AI Assistant (`vraidaten.com`, `https://github.com/SatyaIFD/portfolio-project`):** Live Astro 7 + Cloudflare Workers + Vectorize + Python 3.13 Edge RAG platform operating at $0/month. Implements hierarchical section chunking, 384-dim BGE embeddings, primary/fallback Workers AI streaming (`@cf/ibm-granite/granite-4.0-h-micro` with Gemma failover), GDPR PII input blocking, Cloudflare Edge WAF origin pinning, canonical `www`-to-apex `301` redirect routing, OS Keyring credential injection (zero plaintext `.env` files), 47 Pytest tests (`91.92%` coverage), 0 CVEs, and a live evaluation harness (`rag_pipeline/evaluate.py`) verified at `1.0000` Recall@6, `1.0000` keyword hit rate, `1.0000` refusal accuracy, and `1.0000` PII block rate.
+- **Live Released Project (`v1.0.0`) — VraiDaten Portfolio & Edge AI Assistant (`vraidaten.com`, `https://github.com/SatyaIFD/portfolio-project`):** Live Astro 7 + Cloudflare Workers + Vectorize + Python 3.13 Edge RAG platform operating at $0/month. Implements hierarchical section chunking, 384-dim BGE embeddings, primary/fallback Workers AI streaming (`@cf/ibm-granite/granite-4.0-h-micro` with Gemma failover), GDPR PII input blocking, Cloudflare Edge WAF origin pinning, canonical `www`-to-apex `301` redirect routing, OS Keyring credential injection (zero plaintext `.env` files), 68 Pytest tests (`93.14%` coverage), 0 high/critical CVEs (excluding one documented build-only `picomatch` suppression), and a live 10-case evaluation harness (`rag_pipeline/evaluate.py`) verified at `1.0000` Recall@6, `1.0000` keyword hit rate, `1.0000` refusal accuracy, and `1.0000` PII block rate.
 
 ## Regulated Enterprise Experience — Tata Consultancy Services (TCS BPS, July 2015 – December 2024)
 
-### A. Senior Associate – Information Process Enabler (UK National Employment Savings Trust / NEST)
+### A. Senior Associate – Information Process Enabler (Regulated UK National Pension Administration)
 - Validated and processed employer and employee pension contributions, pension transfers, withdrawals, and related account updates under strict GDPR data confidentiality.
 - Ensured accurate allocation of funds into members' pension accounts and verified authorization documentation before processing transactions.
 - Investigated operational errors, identified data discrepancies, and performed root-cause validation and reconciliation within defined turnaround times (TAT).
 - **RPA Engineering Collaboration:** Partnered with the Robotic Process Automation (RPA) team to map existing business workflows, edge cases, and decision rules into documented process specifications.
 
-### B. Process Associate (Bank of America & US Healthcare Operations)
+### B. Process Associate (Regulated US Banking & Healthcare Operations)
 - Reviewed, validated, and evaluated US healthcare claims, medical billing data, and Explanation of Benefits (EOBs) under strict HIPAA privacy requirements.
 - Executed manual-to-digital data validation and quality checks to detect upstream discrepancies.
 - **Knowledge Sharing & Team Support:** Mentored new joiners after initial training across both regulated engagements on workflow accuracy and operational procedures.
@@ -37,7 +37,7 @@ These are employer performance, tenure, and upskilling awards received during Sa
 - **BPS Star Performance Award** — Operational excellence, process accuracy, and quality delivery (Certificate preview available on `vraidaten.com`).
 - **Service and Commitment Award** — Received at 3 years (post 1-year training period) and at the 5th year of tenure (Both certificate previews available on `vraidaten.com`).
 - **Xcelerate Warrior Award** — Recognition for upskilling and continuous learning (Certificate preview available on `vraidaten.com`).
-- **Internal Dedication Award** — Project recognition on the Bank of America HIPAA healthcare operations engagement.
+- **Internal Dedication Award** — Project recognition on the regulated US healthcare operations (HIPAA) engagement.
 
 ## Technical Certifications, Courses & Learning Milestones
 
@@ -56,7 +56,7 @@ These are employer performance, tenure, and upskilling awards received during Sa
 1. **Built & Verified (Implemented in live repositories, CI/CD gates, or verified credentials):**
    - Google Cloud MLOps & IaC: 35 zero-drift Terraform resources, BigQuery ML, Cloud Storage, Artifact Registry, IAM-private Cloud Run Gen 2 (`90/10` canary), Cloud Scheduler PSI/KS drift job, and keyless GitHub OIDC WIF
    - Cloudflare Edge AI & Security: Cloudflare Workers, Vectorize (`384`-dim BGE embeddings), Workers AI SSE streaming, Edge WAF origin pinning, canonical `www`-to-apex `301` redirect rules, and deterministic RAG evaluation (`rag_pipeline/evaluate.py`)
-   - Python 3.13, FastAPI, scikit-learn, Astral `uv`, multi-stage non-root Docker, and automated `pytest` suites (`91%+` coverage)
+   - Python 3.13, FastAPI, scikit-learn, Astral `uv`, multi-stage non-root Docker, and automated `pytest` suites (`93%+` coverage)
    - DevSecOps CI/CD: GitHub Actions, `ruff`, `mypy`, `bandit`, `pip-audit`, `npm audit`, `Trivy`, `detect-secrets`, and OS Keyring (`libsecret`) credential management
    - Linux fundamentals & CLI operations (Cisco Linux Essentials) and foundational ML/Data Science (IBM Cognitive Class & Simplilearn)
 2. **Active Focus (Actively deepening in current engineering and exam prep):**

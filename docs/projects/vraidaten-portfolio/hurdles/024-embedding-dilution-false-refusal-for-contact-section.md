@@ -10,7 +10,7 @@
 
 ## Root Cause
 
-- `contact@vraidaten.com` was placed as a single bullet at the bottom of the dense `## Professional Summary` section alongside GCP, Terraform, TCS BPS, NEST, GDPR, HIPAA, and RPA content.
+- `contact@vraidaten.com` was placed as a single bullet at the bottom of the dense `## Professional Summary` section alongside GCP, Terraform, TCS BPS, GDPR, HIPAA, and RPA content.
 - Because `rag_pipeline/ingest.py` chunks Markdown by heading sections, embedding that multi-topic section with `@cf/baai/bge-small-en-v1.5` centered the vector around Cloud ML and enterprise operations, diluting cosine similarity for short contact/email queries below the production `0.60` gate.
 
 ## Resolution
