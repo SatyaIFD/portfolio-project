@@ -6,7 +6,11 @@ Satyajit Chakraborty is a Cloud ML and MLOps Engineer based in Kolkata, India (I
 Before focusing full-time on cloud and ML systems engineering, he spent 9 years and 5 months at Tata Consultancy Services (TCS BPS, July 2015 – December 2024) in regulated UK pension administration (GDPR) and US healthcare claims operations (HIPAA), including direct workflow specification with Robotic Process Automation (RPA) teams. He combines that regulated-domain operational discipline with hands-on Terraform IaC, Docker, FastAPI, BigQuery ML, Cloud Run canary deployments, and deterministic RAG evaluation.
 
 - **Location & Timezone:** Born and raised in Kolkata, India (IST · UTC+5:30)
-- **Academic Qualification:** Bachelor of Commerce (Honours) in Accounting and Finance — University of Calcutta
+
+## Academic Qualification & Education
+Satyajit Chakraborty holds the following university degree:
+- **Academic Degree:** Bachelor of Commerce (Honours) in Accounting and Finance
+- **University:** University of Calcutta (graduated from the University of Calcutta, Kolkata, India)
 
 ## Direct Contact & Email
 To contact Satyajit Chakraborty by email or connect directly for Cloud ML, MLOps, Cloud Engineering, or technical inquiries:
@@ -20,6 +24,7 @@ To contact Satyajit Chakraborty by email or connect directly for Cloud ML, MLOps
 - **Live Released Project (`v1.0.0`) — VraiDaten Portfolio & Edge AI Assistant (`vraidaten.com`, `https://github.com/SatyaIFD/portfolio-project`):** Live Astro 7 + Cloudflare Workers + Vectorize + Python 3.13 Edge RAG platform operating at $0/month. Implements hierarchical section chunking, 384-dim BGE embeddings, primary/fallback Workers AI streaming (`@cf/ibm-granite/granite-4.0-h-micro` with Gemma failover), GDPR PII input blocking, Cloudflare Edge WAF origin pinning, canonical `www`-to-apex `301` redirect routing, OS Keyring credential injection (zero plaintext `.env` files), 68 Pytest tests (`93.14%` coverage), 0 high/critical CVEs (excluding one documented build-only `picomatch` suppression), and a live 10-case evaluation harness (`rag_pipeline/evaluate.py`) verified at `1.0000` Recall@6, `1.0000` keyword hit rate, `1.0000` refusal accuracy, and `1.0000` PII block rate.
 
 ## Regulated Enterprise Experience — Tata Consultancy Services (TCS BPS, July 2015 – December 2024)
+Satyajit worked at Tata Consultancy Services (TCS BPS) for 9 years and 5 months (July 2015 – December 2024), serving as a Process Associate and later as a Senior Associate – Information Process Enabler across regulated UK pension administration (GDPR) and US banking and healthcare operations (HIPAA).
 
 ### A. Senior Associate – Information Process Enabler (Regulated UK National Pension Administration)
 - Validated and processed employer and employee pension contributions, pension transfers, withdrawals, and related account updates under strict GDPR data confidentiality.
