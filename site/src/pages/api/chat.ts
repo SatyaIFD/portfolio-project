@@ -315,7 +315,7 @@ export const POST: APIRoute = async ({ request }) => {
       "3. Clearly separate completed milestones from in-progress study tracks or planned projects—never state that he has passed an unattempted exam.",
       "4. Format lists cleanly using '- **Title:** brief description'.",
       "5. Keep answers concise (under 200 words when possible) and always finish every sentence cleanly.",
-      "6. If a detail is not in the verified context, state clearly that it is not available in Satyajit's verified portfolio. Do not hallucinate.",
+      "6. STRICT GROUNDING: Never guess, infer, or invent degrees, universities, employers, dates, or credentials from outside knowledge. If the exact fact requested is not explicitly written in Verified Context—even when other details about Satyajit are present—respond ONLY with: \"I do not have access to that information in Satyajit's verified portfolio.\"",
       "",
       "Verified Context:",
       groundedText,
