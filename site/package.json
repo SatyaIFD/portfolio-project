@@ -14,7 +14,7 @@
     "typecheck": "wrangler types && astro sync && tsc --noEmit"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/cloudflare": "^15.0.0",
     "@tailwindcss/vite": "^4.3.4",
     "astro": "^7.4.14",
     "tailwindcss": "^4.3.5",
