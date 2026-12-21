@@ -1,17 +1,23 @@
 # System Architecture & Cloud Topology
 
-## 1. End-to-End Pipeline Topology
-- **Local Development & CI (`src/claims_triage/`, `tests/`, `.github/workflows/`):** Python 3.13 managed via Astral `uv`. All data validation, unit testing, model training logic, and Docker builds are verified locally and via GitHub Actions before touching Google Cloud.
-- **Data Lake & Warehouse (`us-central1`):** Batch CSV/Parquet uploads land in a lifecycle-managed Cloud Storage bucket and load free-of-charge into partitioned BigQuery tables.
-- **Low-Code Baseline (`BigQuery ML`):** Trains an initial `LOGISTIC_REG` model directly in SQL for reproducible benchmarking and optional Vertex AI Model Registry registration.
-- **Custom Training & Container Packaging (`Docker` + `Artifact Registry`):** Multi-stage slim Python container packaging the validated inference API and versioned model artifact, kept under 250 MB to stay within Artifact Registry's 0.5 GB free tier.
-- **Scale-to-Zero Serving (`Cloud Run`):** Serves `POST /predict` and `GET /health` with `min-instances=0`, `max-instances=2`, and native 90/10 canary revision traffic splitting.
-- **Observability & Skew Detection (`Cloud Logging`, `Cloud Monitoring`, `Cloud Run Jobs`):** Structured JSON prediction telemetry feeds Cloud Logging and a scheduled Cloud Run Job that writes weekly PSI/KS drift reports into BigQuery.
+## 1. Pipeline Topology (`us-central1`)
 
-## 2. Least-Privilege IAM Identity Map
-- **GitHub Actions CI/CD Identity (Keyless WIF):** Authenticates via OIDC Workload Identity Federation; granted strictly scoped permissions to push images to Artifact Registry and deploy Cloud Run revisions.
-- **Cloud Run Serving Service Account:** Read-only access to required model artifacts and log-writing permissions (`roles/logging.logWriter`); zero bucket-delete or BigQuery-admin privileges.
-- **Drift Monitor Job Service Account:** Scoped strictly to read serving logs/tables and append drift metrics into the dedicated BigQuery monitoring dataset.
+- **Local Dev & CI (`src/`, `tests/`, `.github/workflows/ci.yml`):** Python 3.13 (`uv`) with `ruff`, `mypy --strict`, `bandit`, `pip-audit`, `detect-secrets`, `pytest` (`98.60%` coverage), Terraform validation, and Trivy scans. All third-party Actions are pinned to 40-char commit SHAs.
+- **Storage & Data (`GCS` + `BigQuery`):** Versioned datasets and immutable model bundles (`models/v0.1.0/`, `models/v0.2.0/`) live in a private Cloud Storage bucket (Uniform Bucket-Level Access, 3-version archival pruning) backing BigQuery `claims_triage` and a `BQML` logistic baseline.
+- **Decoupled Container (`Artifact Registry`):** Multi-stage non-root image (`uid=10001`, `122.5 MB` gz) packages serving code only—never model binaries—with 2-version / 24h cleanup policies to stay under the 0.5 GB free tier.
+- **Online Serving (`Cloud Run Gen 2`):** Mounts model artifacts read-only via GCS FUSE (`/app/gcs-artifacts`), verifies `model.joblib` against out-of-band `EXPECTED_MODEL_SHA256` before `joblib.load()`, and scales `min-instances=0` to `max-instances=1`.
+- **Safe Rollout (`cd.yml`):** Requires `ci.yml` via `workflow_call`, deploys new revisions with `--no-traffic` and an HTTP `/health` startup probe, runs a WIF OIDC `/health` digest smoke check, and only then shifts traffic (`100%` or `90/10` canary).
+- **Drift Monitoring (`Cloud Scheduler` + `Cloud Run Jobs`):** Weekly job computes PSI/KS drift against reference data and writes results to `claims_triage.drift_reports`.
 
-## 3. Infrastructure as Code (`terraform/`)
-- All GCP resources (Cloud Storage bucket + lifecycle rules, BigQuery datasets, Artifact Registry cleanup policies, IAM service accounts, and Cloud Run services) are declared in Terraform so the full stack is reproducible and tear-down safe via `terraform destroy`.
+## 2. Least-Privilege IAM Map
+
+| Service Account | Key Permissions | Boundary |
+| :--- | :--- | :--- |
+| `claims-triage-ci` | Artifact Registry writer, Cloud Run developer, scoped `actAs`, GCS `objectViewer` | Keyless WIF locked to `refs/heads/main`; cannot write or delete GCS models |
+| `claims-triage-serving` | GCS `objectViewer`, `logging.logWriter` | Read-only model access; zero BigQuery or bucket-write permissions |
+| `claims-triage-drift` | GCS `objectViewer`, dataset-scoped BigQuery `dataEditor` + `jobUser`, `logging.logWriter` | Scoped strictly to `claims_triage` dataset |
+| `claims-triage-scheduler` | `run.invoker` on `claims-triage-drift-job` | Can trigger only the weekly drift job |
+
+## 3. Infrastructure as Code (`infra/`)
+
+All 35 GCP resources (APIs, GCS, BigQuery, Artifact Registry, IAM, WIF, and Cloud Scheduler) are managed in `infra/` with zero drift and clean teardown via `terraform -chdir=infra destroy`.

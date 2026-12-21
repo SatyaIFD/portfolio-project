@@ -1,14 +1,23 @@
 # Operational Runbook & FinOps Guardrails
 
-## 1. Day-0 Billing & Cost Protection Checklist
-- **Region Lock:** Provision all storage, BigQuery datasets, Artifact Registry repos, and Cloud Run services exclusively in `us-central1` to remain inside US Always Free tiers and eliminate cross-region egress charges.
-- **Budget Alerts:** Create GCP Billing Budget alerts at $1, $5, and $15 routed to email before deploying any cloud infrastructure.
-- **Storage & Compute Caps:** Enforce Cloud Storage 30-day object lifecycle deletion on staging prefixes, Artifact Registry cleanup policy keeping only the latest 2 tags (under 0.5 GB total), and Cloud Run `min-instances=0` / `max-instances=2`.
-- **No Idle Paid Endpoints:** Never leave a 24/7 Vertex AI Online Prediction Endpoint deployed. Any Vertex AI custom training or batch prediction experiments are executed ephemerally and cleaned up immediately.
+## 1. Cost Protection Checklist
 
-## 2. Incident Triage Playbook
-- **5xx Spike or Failed Canary Revision:** Inspect structured JSON logs in Cloud Logging filtered by `severity>=ERROR`, route 100% traffic immediately back to the previous stable Cloud Run revision, and document the root cause in `docs/hurdles/`.
-- **Feature Drift Alert (PSI >= 0.20):** Review the BigQuery drift summary table to identify shifted features, verify upstream schema changes, retrain on validated recent data, and validate against the PR-AUC promotion gate before canary rollout.
+- **Region Lock:** All resources run in `us-central1` to stay inside US Always Free tiers with zero cross-region egress.
+- **Budget Alerts:** GCP Billing Budget alerts configured at **$1**, **$5**, and **$15**.
+- **Storage & Compute Caps:** GCS retains at most 3 archived versions; Artifact Registry keeps the latest 2 versions and deletes tags older than 24h; Cloud Run enforces `min-instances=0` and `max-instances=1`.
+- **No Paid Idle Endpoints:** Permanent serving stays on scale-to-zero Cloud Run rather than hourly Vertex AI endpoints.
 
-## 3. Clean Teardown Procedure
-- Execute `terraform destroy` from `terraform/` to cleanly remove Cloud Run services, Artifact Registry images, BigQuery datasets, and Cloud Storage buckets with zero orphaned billable resources.
+## 2. Model Promotion (ADR 007 & Hurdle 008)
+
+Because `claims-triage-ci` has read-only GCS access, promote a new model version (or minor `scikit-learn` upgrade) in four steps:
+
+1. Train locally under the target `uv.lock`, verify `passed_quality_gate: true`, and confirm zero `InconsistentVersionWarning` alerts on reload.
+2. Upload `model.joblib` and `metrics.json` to a new GCS prefix (`models/vX.Y.Z/`), leaving the prior version untouched for rollback.
+3. Update GitHub Actions variables `MODEL_VERSION` and `MODEL_SHA256` to match the verified digest.
+4. Merge the PR or dispatch `cd.yml`—traffic shifts only after the `--no-traffic` startup probe and WIF OIDC `/health` digest check pass.
+
+## 3. Incident Triage & Teardown
+
+- **Failed Startup or 5xx Spike:** Unhealthy candidates remain at `0%` traffic automatically. For post-cutover issues, inspect Cloud Logging (`severity>=ERROR`), route `100%` traffic back to the prior revision (or revert `MODEL_VERSION` / `MODEL_SHA256`), and log a hurdle in `docs/hurdles/`.
+- **Drift Alert (`PSI >= 0.20`):** Inspect `claims_triage.drift_reports` in BigQuery, validate upstream schema shifts, retrain, and promote via the 4-step flow (optionally starting with `canary_percent=10`).
+- **Clean Teardown:** Run `terraform -chdir=infra destroy -var="project_id=claims-triage-mlops"` to remove managed GCP resources cleanly.
