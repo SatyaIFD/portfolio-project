@@ -1,32 +1,57 @@
 # VraiDaten — Edge-RAG Engineering Portfolio & Live Logbook
 
-Live production site: **[https://vraidaten.com](https://vraidaten.com)** · Engineering Logbook: **[https://vraidaten.com/logbook/](https://vraidaten.com/logbook/)**
+**Live Site:** [vraidaten.com](https://vraidaten.com) · **Engineering Logbook:** [vraidaten.com/logbook](https://vraidaten.com/logbook/)
 
-A $0/month, security-hardened engineering portfolio built with **Astro 7**, **Tailwind CSS v4**, **Cloudflare Workers**, **Cloudflare Vectorize**, and **Workers AI**. It hosts a live, single-source-of-truth architectural logbook (mirroring standalone project repositories automatically) alongside an EU AI Act-transparent Edge-RAG assistant grounded strictly in repository documentation.
+A **$0/month**, security-hardened engineering portfolio built with **Astro 7**, **Tailwind CSS v4**, **Cloudflare Workers**, **Cloudflare Vectorize**, and **Workers AI**. It hosts a single-source-of-truth architectural logbook (mirroring standalone project repos) alongside an EU AI Act-transparent Edge-RAG assistant grounded strictly in repository docs.
 
-## Architecture & Data Flow
+## Architecture Overview
 
 ```mermaid
 flowchart LR
-    subgraph Local["Local Ingestion, Pruning & DevSecOps Pipeline (Python 3.13 + uv)"]
-        A["docs/ Markdown<br/>(Portfolio + Mirrored GCP Docs)"] --> B["rag_pipeline.ingest<br/>Section Chunking + Git SHA Lineage"]
-        B --> C["rag_pipeline.embed<br/>Batched bge-small-en-v1.5 (384-d)"]
-        C --> P["rag_pipeline.prune<br/>Stale Vector Cleanup + 5xx Backoff"]
-    end
+    DOCS["docs/ Markdown"] --> PIPE["Ingest, Embed & Prune (Python 3.13)"]
+    PIPE --> VEC[("Cloudflare Vectorize (vraidaten-index)")]
+    USER["Browser"] -->|"Static Pages"| SITE["Astro 7 Prerendered Assets"]
+    USER -->|"POST /api/chat"| GUARD["WAF + Rate Limit + JSON/PII Guard"]
+    GUARD --> VEC
+    VEC --> SLM["Primary SLM (granite-4.0-h-micro)"]
+    SLM -->|"Failover"| LLM["Fallback LLM (gemma-4-26b-a4b-it)"]
+    SLM --> USER
+    LLM --> USER
+```
 
-    subgraph Edge["Cloudflare Edge Runtime (Workers + Astro 7 · workers_dev: false)"]
-        C -->|"wrangler vectorize upsert"| D[("Vectorize Index<br/>vraidaten-index")]
-        P -->|"delete_by_ids"| D
-        U["Browser / Client"] -->|"Static Pages"| S["Astro 7 Prerendered Assets<br/>/, /projects, /logbook, /contact"]
-        U -->|"POST /api/chat"| G["Edge Guardrails<br/>WAF + Origin Check · 10 req/60s · Strict JSON · PII Filter"]
-        G -->|"Query Embed + Top-6 (cos >= 0.60)"| D
-        D --> M1["Primary SLM<br/>@cf/ibm-granite/granite-4.0-h-micro"]
-        M1 -->|"Automatic Failover"| M2["Fallback LLM<br/>@cf/google/gemma-4-26b-a4b-it"]
-        M1 --> U
-        M2 --> U
-    end
-## Verification & Quality Gates
+## System at a Glance
 
-* **DevSecOps CI (`.github/workflows/ci-secops.yml`):** All third-party GitHub Actions pinned to 40-character commit SHAs; enforces `ruff`, `mypy`, `tsc`, `bandit`, `pip-audit`, `npm audit --audit-level=high`, `detect-secrets`, `pytest` (`68` tests, `93.1%` coverage), Trivy (`HIGH,CRITICAL`), and an offline credential-free `astro build` gate.
-* **RAG Evaluation (`make evaluate`):** Live 10-case deterministic smoke benchmark (`5` in-domain, `3` out-of-domain refusal, `2` GDPR PII block) verified against `vraidaten-index` and `POST https://vraidaten.com/api/chat`.
-* **Operations & Runbook:** See [`docs/projects/vraidaten-portfolio/runbook.md`](https://www.google.com/search?q=docs/projects/vraidaten-portfolio/runbook.md) and [`docs/projects/vraidaten-portfolio/known-limitations.md`](https://www.google.com/search?q=docs/projects/vraidaten-portfolio/known-limitations.md).
+| Layer | Implementation | Key Guardrail |
+| :--- | :--- | :--- |
+| **Frontend & Logbook** | Astro 7 (`7.5.2`) + Tailwind CSS v4 prerendered on Cloudflare Workers | `workers_dev: false`; `www` to apex `301` redirect; zero runtime secrets |
+| **Security Headers** | `site/public/_headers` (static) + `site/src/middleware.ts` (`/api/*`) | HSTS, `nosniff`, `DENY`, `strict-origin-when-cross-origin`, Permissions-Policy |
+| **Edge-RAG API** | `POST /api/chat` + `GET /api/health` on Workers AI & Vectorize (`162` chunks) | Edge WAF, `10 req/60s` rate limit, browser Origin guard, strict JSON & PII filter |
+| **Ingestion & Pruning** | Python 3.13 (`uv`) section chunking, batched `bge-small-en-v1.5`, stale pruning | Git SHA lineage (`packed-refs` safe), empty-payload guard, `5xx` retry backoff |
+| **DevSecOps CI** | `.github/workflows/ci-secops.yml` (40-char SHA-pinned Actions) | `ruff`, `mypy`, `tsc`, `bandit`, `pip-audit`, `npm audit`, Trivy, offline `astro build` |
+| **Testing & Eval** | `pytest` (`68` tests, `93.1%` coverage) + live 10-case RAG smoke suite | `recall@6`, keyword grounding, out-of-domain refusal, and GDPR PII block checks |
+
+## Local Quickstart
+
+Run all local quality, type, security, and unit test gates:
+
+```bash
+make all
+```
+
+Re-ingest docs, upsert embeddings, prune stale vectors, deploy, and evaluate live:
+
+```bash
+make sync-vectors
+make deploy
+make evaluate
+```
+
+## Engineering Documentation (`docs/`)
+
+- [Profile & Background](docs/profile.md) — Career summary, certifications, and project index.
+- **VraiDaten Portfolio (`docs/projects/vraidaten-portfolio/`):**
+  - [Architecture](docs/projects/vraidaten-portfolio/architecture.md) · [Requirements](docs/projects/vraidaten-portfolio/requirements.md) · [RAG Evaluation](docs/projects/vraidaten-portfolio/rag-evaluation.md)
+  - [Runbook](docs/projects/vraidaten-portfolio/runbook.md) · [Known Limitations](docs/projects/vraidaten-portfolio/known-limitations.md)
+  - [ADRs (`001`–`013`)](docs/projects/vraidaten-portfolio/decisions/) · [Operational Hurdles (`001`–`028`)](docs/projects/vraidaten-portfolio/hurdles/)
+- **Mirrored GCP MLOps Project (`docs/projects/gcp-end-to-end/`):**
+  - Canonical specs (`6`), ADRs (`7`), and operational hurdles (`9`) mirrored one-way from [`SatyaIFD/project-gcp-end2end`](https://github.com/SatyaIFD/project-gcp-end2end).
