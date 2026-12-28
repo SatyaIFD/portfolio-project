@@ -24,7 +24,7 @@ flowchart LR
 | Layer | Implementation | Key Guardrail |
 | :--- | :--- | :--- |
 | **Frontend & Logbook** | Astro 7 (`7.5.2`) + Tailwind CSS v4 prerendered on Cloudflare Workers | `workers_dev: false`; `www` to apex `301` redirect; zero runtime secrets |
-| **Security Headers** | `site/public/_headers` (static) + `site/src/middleware.ts` (`/api/*`) | HSTS, `nosniff`, `DENY`, `strict-origin-when-cross-origin`, Permissions-Policy |
+| **Security Headers & SEO** | `site/public/_headers`, `site/src/middleware.ts`, `robots.txt`, `sitemap.xml`, `og-image.png` | Strict CSP (`script-src 'self'`), HSTS, `nosniff`, `DENY`, Referrer & Permissions Policy |
 | **Edge-RAG API** | `POST /api/chat` + `GET /api/health` on Workers AI & Vectorize (`162` chunks) | Edge WAF, `10 req/60s` rate limit, browser Origin guard, strict JSON & PII filter |
 | **Ingestion & Pruning** | Python 3.13 (`uv`) section chunking, batched `bge-small-en-v1.5`, stale pruning | Git SHA lineage (`packed-refs` safe), empty-payload guard, `5xx` retry backoff |
 | **DevSecOps CI** | `.github/workflows/ci-secops.yml` (40-char SHA-pinned Actions) | `ruff`, `mypy`, `tsc`, `bandit`, `pip-audit`, `npm audit`, Trivy, offline `astro build` |

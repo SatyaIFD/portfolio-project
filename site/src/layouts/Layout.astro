@@ -34,18 +34,17 @@ const starterPrompts = [
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://vraidaten.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="VraiDaten — Satyajit Chakraborty Cloud ML and MLOps Engineering Portfolio" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content="https://vraidaten.com/og-image.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    <script is:inline>
-      if (localStorage.getItem("theme") === "dark") {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-      }
-    </script>
+    <script is:inline src="/theme-init.js"></script>
   </head>
   <body class="min-h-screen bg-brand-paper text-brand-ink antialiased transition-colors duration-300 dark:bg-brand-slate dark:text-brand-cream">
     
@@ -196,41 +195,7 @@ const starterPrompts = [
       <span>Ask me</span>
     </button>
 
-    <script is:inline>
-      (function () {
-        const darkIcon = document.getElementById("theme-toggle-dark-icon");
-        const lightIcon = document.getElementById("theme-toggle-light-icon");
-        const labelEl = document.getElementById("theme-toggle-label");
-        const toggleBtn = document.getElementById("theme-toggle");
-
-        function syncThemeUI() {
-          const isDark = document.documentElement.classList.contains("dark");
-          if (isDark) {
-            lightIcon?.classList.remove("hidden");
-            darkIcon?.classList.add("hidden");
-            if (labelEl) labelEl.textContent = "Paper";
-          } else {
-            darkIcon?.classList.remove("hidden");
-            lightIcon?.classList.add("hidden");
-            if (labelEl) labelEl.textContent = "Dusk";
-          }
-        }
-
-        syncThemeUI();
-
-        toggleBtn?.addEventListener("click", function () {
-          const isCurrentlyDark = document.documentElement.classList.contains("dark");
-          if (isCurrentlyDark) {
-            document.documentElement.classList.remove("dark");
-            localStorage.setItem("theme", "light");
-          } else {
-            document.documentElement.classList.add("dark");
-            localStorage.setItem("theme", "dark");
-          }
-          syncThemeUI();
-        });
-      })();
-    </script>
+    <script src="../scripts/theme-toggle.ts"></script>
 
     <script src="../scripts/chat-client.ts"></script>
   </body>
