@@ -9,7 +9,10 @@ export default defineConfig({
   site: 'https://vraidaten.com',
   session: false,
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    build: {
+      assetsInlineLimit: 0
+    }
   },
   adapter: cloudflare({
     imageService: 'compile',

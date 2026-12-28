@@ -53,7 +53,7 @@ These are employer performance, tenure, and upskilling awards received during Sa
 4. **Mathematics & Statistics First-Principles Refresher** (December 2024 – Present) — Independent study via Khan Academy, StatQuest by Josh Starmer, and Paul's Online Math Notes.
 
 ### In-Progress Certification Track: Google Cloud Professional Machine Learning Engineer
-- **Certification Target:** Google Cloud Professional Machine Learning Engineer (**Target Exam Date: December 2026**).
+- **Certification Target:** Google Cloud Professional Machine Learning Engineer (**In Preparation**).
 - **Current Status:** Actively studying; **has not attempted the exam yet**.
 - **Study Approach:** Reinforcing all 6 exam domains through live GCP Terraform, BigQuery ML, Cloud Run canary serving, and drift-monitoring engineering rather than theory-only preparation.
 
@@ -65,7 +65,7 @@ These are employer performance, tenure, and upskilling awards received during Sa
    - DevSecOps CI/CD: GitHub Actions, `ruff`, `mypy`, `bandit`, `pip-audit`, `npm audit`, `Trivy`, `detect-secrets`, and OS Keyring (`libsecret`) credential management
    - Linux fundamentals & CLI operations (Cisco Linux Essentials) and foundational ML/Data Science (IBM Cognitive Class & Simplilearn)
 2. **Active Focus (Actively deepening in current engineering and exam prep):**
-   - Google Cloud Professional Machine Learning Engineer certification preparation (Target: December 2026; not yet attempted)
+   - Google Cloud Professional Machine Learning Engineer certification (In Preparation)
    - Terraform-managed Cloud Monitoring alerting policies (PSI drift thresholds, `5xx` spikes, and `p95` latency SLOs)
    - Cloud Run load and concurrency benchmarking (`k6`/`Locust`)
    - ML statistics, probability calibration, and retrieval evaluation methodology

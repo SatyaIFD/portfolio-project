@@ -9,3 +9,8 @@
 - **Cloudflare Workers with Static Assets & Observability:** Static asset hosting (`ASSETS`), serverless edge SSR execution, native rate limiting (`ratelimits`), and 100% sampled structured Logs & Traces (`observability`) configured via `site/wrangler.jsonc`.
 - **Cloudflare Vectorize & Workers AI:** Managed 384-dimension cosine serverless vector database and index (`vraidaten-index`) and resilient Primary/Fallback LLM inference.
 - **GitHub Actions & Dependabot:** Automated CI/CD, DevSecOps enforcement, and continuous vulnerability patching.
+
+## Response Security Headers, Strict CSP & Metadata Assets
+- Prerendered routes (`site/public/_headers`) and dynamic Worker endpoints (`site/src/middleware.ts`) emit HSTS (`max-age=31536000; includeSubDomains`), strict `Content-Security-Policy` (`script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, and `Permissions-Policy`.
+- Pre-paint theme initialization (`/theme-init.js`) and toggle logic (`site/src/scripts/theme-toggle.ts`) are externalized alongside `vite.build.assetsInlineLimit: 0` in `site/astro.config.mjs` so zero inline `<script>` tags exist under `script-src 'self'`.
+- Static crawl and link-preview assets (`robots.txt`, `sitemap.xml`, and `1200x630` `og-image.png`) are served directly from `site/public/`.

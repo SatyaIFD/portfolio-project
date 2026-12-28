@@ -21,7 +21,7 @@ security:
 > uv run --isolated bandit -c pyproject.toml -r rag_pipeline
 > uv run --isolated pip-audit
 > npm --prefix site audit --audit-level=high
-> detect-secrets scan --exclude-files 'site/package-lock\.json|uv\.lock|site/worker-configuration\.d\.ts' > .secrets.baseline
+> uv run --isolated detect-secrets-hook --baseline .secrets.baseline $$(git ls-files --cached --others --exclude-standard | grep -vE 'site/package-lock\.json|uv\.lock|site/worker-configuration\.d\.ts')
 
 test:
 > uv run --isolated pytest
