@@ -25,7 +25,7 @@ flowchart LR
 | :--- | :--- | :--- |
 | **Frontend & Logbook** | Astro 7 (`7.5.2`) + Tailwind CSS v4 prerendered on Cloudflare Workers | `workers_dev: false`; `www` to apex `301` redirect; zero runtime secrets |
 | **Security Headers & SEO** | `site/public/_headers`, `site/src/middleware.ts`, `robots.txt`, `sitemap.xml`, `og-image.png` | Strict CSP (`script-src 'self'`), HSTS, `nosniff`, `DENY`, Referrer & Permissions Policy |
-| **Edge-RAG API** | `POST /api/chat` + `GET /api/health` on Workers AI & Vectorize (`164` chunks) | Edge WAF, `10 req/60s` rate limit, browser Origin guard, strict JSON & PII filter |
+| **Edge-RAG API** | `POST /api/chat` + `GET /api/health` on Workers AI & Vectorize (`169` chunks) | Edge WAF, `10 req/60s` rate limit, browser Origin guard, strict JSON & PII filter |
 | **Ingestion & Pruning** | Python 3.13 (`uv`) section chunking, batched `bge-small-en-v1.5`, stale pruning | Git SHA lineage (`packed-refs` safe), empty-payload guard, `5xx` retry backoff |
 | **DevSecOps CI** | `.github/workflows/ci-secops.yml` (40-char SHA-pinned Actions) | `ruff`, `mypy`, `tsc`, `bandit`, `pip-audit`, `npm audit`, Trivy, offline `astro build` |
 | **Testing & Eval** | `pytest` (`68` tests, `93.1%` coverage) + live 10-case RAG smoke suite | `recall@6`, keyword grounding, out-of-domain refusal, and GDPR PII block checks |
@@ -52,6 +52,6 @@ make evaluate
 - **VraiDaten Portfolio (`docs/projects/vraidaten-portfolio/`):**
   - [Architecture](docs/projects/vraidaten-portfolio/architecture.md) · [Requirements](docs/projects/vraidaten-portfolio/requirements.md) · [RAG Evaluation](docs/projects/vraidaten-portfolio/rag-evaluation.md)
   - [Runbook](docs/projects/vraidaten-portfolio/runbook.md) · [Known Limitations](docs/projects/vraidaten-portfolio/known-limitations.md)
-  - [ADRs (`001`–`013`)](docs/projects/vraidaten-portfolio/decisions/) · [Operational Hurdles (`001`–`028`)](docs/projects/vraidaten-portfolio/hurdles/)
+  - [ADRs (`001`–`013`)](docs/projects/vraidaten-portfolio/decisions/) · [Operational Hurdles (`001`–`029`)](docs/projects/vraidaten-portfolio/hurdles/)
 - **Mirrored GCP MLOps Project (`docs/projects/gcp-end-to-end/`):**
   - Canonical specs (`6`), ADRs (`7`), and operational hurdles (`9`) mirrored one-way from [`SatyaIFD/project-gcp-end2end`](https://github.com/SatyaIFD/project-gcp-end2end).
