@@ -13,4 +13,5 @@
 ## Response Security Headers, Strict CSP & Metadata Assets
 - Prerendered routes (`site/public/_headers`) and dynamic Worker endpoints (`site/src/middleware.ts`) emit HSTS (`max-age=31536000; includeSubDomains`), strict `Content-Security-Policy` (`script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, and `Permissions-Policy`.
 - Pre-paint theme initialization (`/theme-init.js`) and toggle logic (`site/src/scripts/theme-toggle.ts`) are externalized alongside `vite.build.assetsInlineLimit: 0` in `site/astro.config.mjs` so zero inline `<script>` tags exist under `script-src 'self'`.
+- Prerendered HTML routes send `Cache-Control: public, max-age=0, must-revalidate, no-transform` in `site/public/_headers` to prevent Cloudflare edge HTML script injection under strict `script-src 'self'` without overriding `/_astro/*` immutable caching.
 - Static crawl and link-preview assets (`robots.txt`, `sitemap.xml`, and `1200x630` `og-image.png`) are served directly from `site/public/`.
