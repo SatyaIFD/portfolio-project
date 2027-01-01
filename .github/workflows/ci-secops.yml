@@ -68,3 +68,21 @@ jobs:
 
       - name: Run Astro Offline Build Gate
         run: npm --prefix site run build
+
+      - name: Verify Zero Inline Scripts (Strict CSP Gate)
+        run: |
+          uv run python -c '
+          import re
+          from pathlib import Path
+
+          html_files = sorted(Path("site/dist/client").rglob("*.html"))
+          assert html_files, "No built HTML files found under site/dist/client"
+          for html_file in html_files:
+              html = html_file.read_text(encoding="utf-8")
+              tags = re.findall(r"<script\b[^>]*>.*?</script>", html, flags=re.DOTALL | re.IGNORECASE)
+              for tag in tags:
+                  open_tag = tag.split(">", 1)[0] + ">"
+                  body = tag.split(">", 1)[1].rsplit("</script>", 1)[0].strip()
+                  assert "src=\"" in open_tag and not body, f"Inline script found in {html_file}: {open_tag}"
+              print(f"CSP check OK: {html_file} ({len(tags)} external scripts, 0 inline)")
+          '
