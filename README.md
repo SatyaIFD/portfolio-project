@@ -27,7 +27,7 @@ flowchart LR
 | **Security Headers & SEO** | `site/public/_headers`, `site/src/middleware.ts`, `robots.txt`, `sitemap.xml`, `og-image.png` | Strict CSP (`script-src 'self'`), HSTS, `nosniff`, `DENY`, Referrer & Permissions Policy |
 | **Edge-RAG API** | `POST /api/chat` + `GET /api/health` on Workers AI & Vectorize (`169` chunks) | Edge WAF, `10 req/60s` rate limit, browser Origin guard, strict JSON & PII filter |
 | **Ingestion & Pruning** | Python 3.13 (`uv`) section chunking, batched `bge-small-en-v1.5`, stale pruning | Git SHA lineage (`packed-refs` safe), empty-payload guard, `5xx` retry backoff |
-| **DevSecOps CI** | `.github/workflows/ci-secops.yml` (40-char SHA-pinned Actions) | `ruff`, `mypy`, `tsc`, `bandit`, `pip-audit`, `npm audit`, Trivy, offline `astro build` |
+| **DevSecOps CI** | `.github/workflows/ci-secops.yml` (40-char SHA-pinned Actions) | `ruff`, `mypy`, `tsc`, `bandit`, `pip-audit`, `npm audit`, Trivy, offline `astro build` + zero-inline-script CSP gate |
 | **Testing & Eval** | `pytest` (`68` tests, `93.1%` coverage) + live 10-case RAG smoke suite | `recall@6`, keyword grounding, out-of-domain refusal, and GDPR PII block checks |
 
 ## Local Quickstart
